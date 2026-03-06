@@ -1,0 +1,93 @@
+================================================================================
+                    CATTALK - LE CHAT PHILOSOPHE
+================================================================================
+
+🚀 DÉMARRAGE RAPIDE
+
+WINDOWS:
+  1. Double-cliquez sur le fichier "lanceur.bat"
+  OU
+  2. Ouvrez un terminal dans ce dossier et tapez: python lanceur.py
+
+MAC / LINUX:
+  1. Ouvrez un terminal dans ce dossier
+  2. Exécutez une seule fois: chmod +x lanceur.sh
+  3. Puis lancez: ./lanceur.sh
+
+================================================================================
+
+📋 PRÉREQUIS
+
+• Python 3.8 ou supérieur (gratuit: https://www.python.org/)
+• Un navigateur web moderne (Chrome, Firefox, Safari, Edge...)
+• ~100 MB d'espace disque
+
+================================================================================
+
+✨ CE QUE VOUS VERREZ
+
+✓ Un chat 3D philosophe qui tourne et se tortille pendant qu'il parle
+✓ 30 citations pessimistes qui s'affichent une après l'autre
+✓ De la musique "oiiaioiiiai" quand le chat parle (texte qui s'affiche)
+✓ Un effet de parallax 3D en bougeant votre souris
+✓ Fullscreen en cliquant ou appuyant sur une touche
+
+================================================================================
+
+🐛 SI ÇA NE FONCTIONNE PAS
+
+1. PYTHON N'EST PAS INSTALLÉ
+   → Téléchargez depuis https://www.python.org/
+   → IMPORTANT: Cochez "Add Python to PATH" pendant l'installation
+
+2. LE SERVEUR SE LANCE MAIS LE NAVIGATEUR NE S'OUVRE PAS
+   → Ouvrez manuellement: http://localhost:8050
+
+3. "Port 8050 est déjà utilisé"
+   → Un autres programme utilise ce port
+   → Modifiez PORT = 8050 dans lanceur.py vers un autre numéro
+
+4. LE SON NE FONCTIONNE PAS
+   → Vérifiez que le fichier textures/catmeme.mp3 existe
+   → Vérifiez que votre volume n'est pas muet
+
+5. LE CHAT N'APPARAÎT PAS
+   → Vérifiez que tous les fichiers dans textures/ existent
+   → Vérifiez la console du navigateur (F12) pour les erreurs
+
+================================================================================
+
+📁 STRUCTURE DES FICHIERS
+
+CatTalk/
+├── lanceur.bat              (démarrage Windows)
+├── lanceur.sh               (démarrage Mac/Linux)
+├── lanceur.py               (serveur Python)
+├── index.html               (application web)
+├── README.md                (documentation complète)
+├── SETUP.txt                (ce fichier)
+└── textures/
+    ├── background.mp4       (vidéo de fond)
+    ├── catmeme.mp3          (son "oiia")
+    └── oiiaioooooiai_cat.glb (modèle 3D du chat)
+
+================================================================================
+
+💡 CONSEILS
+
+• Gardez tous les fichiers ensemble dans le dossier CatTalk
+• Ne renommez pas les fichiers (sauf si vous modifiez le code)
+• Les textures/ doivent rester dans un sous-dossier
+• Chaque citation apparaît 2-8 secondes avant la suivante
+
+================================================================================
+
+📃 POUR PLUS D'INFORMATIONS
+
+Voir le fichier README.md pour:
+- Configuration avancée
+- Personnalisation du code
+- Troubleshooting détaillé
+- Compatibilité Mac/Linux
+
+================================================================================

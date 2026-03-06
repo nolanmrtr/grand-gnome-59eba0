@@ -1,0 +1,131 @@
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                    🐱 BIENVENUE DANS CATTALK 🐱                          ║
+║                     Le Chat Philosophe Pessimiste                         ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+📍 VOUS ÊTES MAINTENANT DANS LE DOSSIER:
+
+    C:\Users\Nolan\Desktop\CatTalk\
+
+Ce dossier contient une application 3D interactive COMPLÈTE et prête à
+distribuer sur d'autres ordinateurs.
+
+
+🚀 DÉMARRAGE RAPIDE (30 SECONDES)
+═══════════════════════════════════════════════════════════════════════════
+
+Windows:
+    1️⃣  Double-cliquez sur → lanceur.bat
+    2️⃣  L'application s'ouvre automatiquement
+    3️⃣  Profitez du chat! 🎵
+
+Mac / Linux:
+    1️⃣  Ouvrez Terminal dans ce dossier
+    2️⃣  Tapez: chmod +x lanceur.sh && ./lanceur.sh
+    3️⃣  Profitez du chat! 🎵
+
+
+📚 PAR QUOI COMMENCER?
+═══════════════════════════════════════════════════════════════════════════
+
+Lisez dans cet ordre:
+
+    1. START.txt
+       → Guide d'orientation (seulement 20 lignes)
+
+    2. SETUP.txt
+       → Instructions d'installation et problèmes courants
+
+    3. README.md
+       → Documentation complète (pour les curieux)
+
+    4. DISTRIBUTION.md
+       → Comment partager avec d'autres PC
+
+    5. MACOS_GUIDE.md
+       → Pour les utilisateurs Mac avec problèmes
+
+
+✨ CE QUE VOUS VERREZ
+═══════════════════════════════════════════════════════════════════════════
+
+✓ Un chat 3D qui se tortille et tourne
+✓ 30 citations filosofiques pessimistes
+✓ Texte qui s'affiche lettre par lettre
+✓ Musique "oiiaioiiiai" pendant le texte
+✓ Effet parallax 3D en bougeant la souris
+✓ Fullscreen immersif
+
+
+📦 CE QUE CONTIENT CE DOSSIER
+═══════════════════════════════════════════════════════════════════════════
+
+LANCEURS:
+  📄 lanceur.bat        ← Cliquez ici (Windows)
+  📄 lanceur.sh         ← Exécutez ./lanceur.sh (Mac/Linux)
+  📄 lanceur.py         ← Serveur (auto-lancé)
+
+APPLICATION:
+  📄 index.html         ← L'app web (568 lignes de Three.js)
+  📁 textures/          ← Assets (vidéo, audio, modèle 3D)
+
+DOCUMENTATION:
+  📄 START.txt          ← LISEZ CECI EN PREMIER
+  📄 SETUP.txt          ← Installation
+  📄 README.md          ← Complet
+  📄 DISTRIBUTION.md    ← Partage
+  📄 MACOS_GUIDE.md     ← Problèmes Mac
+
+OUTILS:
+  📄 verify.bat         ← Vérifier les fichiers
+  📄 package.bat        ← Créer un ZIP (optionnel)
+
+
+⚙️ PRÉREQUIS
+═══════════════════════════════════════════════════════════════════════════
+
+✓ Python 3.8 ou supérieur
+  → Windows: https://www.python.org/
+  → Mac: brew install python3
+
+✓ Un navigateur web
+  → Chrome, Firefox, Safari, ou Edge
+
+✓ ~100 MB d'espace disque
+
+
+❓ QUESTIONS FRÉQUENTES
+═══════════════════════════════════════════════════════════════════════════
+
+Q: Ça ne marche pas!
+A: Ouvrez SETUP.txt → section "SI ÇA NE FONCTIONNE PAS"
+
+Q: Je veux personnaliser les citations
+A: Ouvrez index.html avec un éditeur
+   Cherchez "const quotes = ["
+   Modifiez le texte entre les guillemets
+
+Q: Comment je partage avec mon ami?
+A: Lisez DISTRIBUTION.md
+   Ou copiez simplement le dossier CatTalk entier par USB/Email
+
+
+🎯 PROCHAIN ÉTAPE
+═══════════════════════════════════════════════════════════════════════════
+
+Ouvrez START.txt avec votre éditeur de texte préféré
+
+OU
+
+Lancez directement:
+  • Windows: Double-cliquez lanceur.bat
+  • Mac/Linux: ./lanceur.sh
+
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                          PRÊT? C'EST PARTI! 🚀                            ║
+╚════════════════════════════════════════════════════════════════════════════╝

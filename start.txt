@@ -1,0 +1,102 @@
+================================================================================
+                        📖 GUIDE DE DÉMARRAGE
+================================================================================
+
+Bienvenue dans CatTalk ! Voici par où commencer:
+
+================================================================================
+🚀 JE VEUX JUSTE LANCER L'APP
+================================================================================
+
+1. LIRE: SETUP.txt (ce fichier explique le démarrage simple)
+
+2. WINDOWS:
+   → Double-cliquez sur lanceur.bat
+
+3. MAC / LINUX:
+   → Terminal: chmod +x lanceur.sh && ./lanceur.sh
+
+================================================================================
+📚 JE VEUX COMPRENDRE COMMENT ÇA MARCHE
+================================================================================
+
+1. LIRE: README.md (documentation complète)
+   - Comment ça marche
+   - Configuration
+   - Troubleshooting avancé
+
+2. MODIFIER: Ouvrez index.html avec votre éditeur de texte préféré
+   - Les citations se trouvent vers la ligne 50
+   - Les paramètres d'animation vers la ligne 450
+
+================================================================================
+🌍 JE VEUX PARTAGER AVEC D'AUTRES PC
+================================================================================
+
+1. LIRE: DISTRIBUTION.md (guide de distribution)
+   - Comment copier sur un autre ordinateur
+   - Prérequis pour chaque OS
+   - Troubleshooting pour d'autres machines
+
+2. PACKAGER:
+   - Windows 7-Zip installé? Exécutez: package.bat
+   - Sinon coplez simplement le dossier CatTalk entier
+
+================================================================================
+📋 STRUCTURE DES FICHIERS / RESSOURCES
+================================================================================
+
+LANCEURS / CONFIGURATION:
+├── lanceur.bat           ← Windows (double-cliquez)
+├── lanceur.sh            ← Mac/Linux (./lanceur.sh)
+├── lanceur.py            ← Serveur Python
+└── package.bat           ← Crée un ZIP pour distribution
+
+DOCUMENTATION:
+├── START.txt             ← CE FICHIER (vous êtes ici)
+├── SETUP.txt             ← Guide d'installation simple
+├── README.md             ← Documentation complète
+└── DISTRIBUTION.md       ← Guide pour partager avec autre PC
+
+APPLICATION:
+├── index.html            ← L'application (modifier les citations ici)
+└── textures/
+    ├── background.mp4    ← Vidéo de fond
+    ├── catmeme.mp3       ← Son "oiiaioiiiai"
+    └── oiiaioooooiai_cat.glb ← Modèle 3D du chat
+
+================================================================================
+❓ QUESTIONS FRÉQUENTES
+================================================================================
+
+Q: Ça ne marche pas!
+A: Lisez SETUP.txt section "SI ÇA NE FONCTIONNE PAS"
+
+Q: Python n'est pas installé
+A: https://www.python.org/ (version 3.8+)
+   Cochez "Add Python to PATH" pendant l'installation
+
+Q: Je veux personnaliser les citations
+A: Ouvrez index.html avec un éditeur
+   Cherchez "const quotes = ["
+   Modifiez le texte entre les guillemets
+
+Q: Le son ne fonctionne pas
+A: Cliquez sur la page (certains navigateurs demandent ça)
+   Vérifiez que volume n'est pas muet
+
+Q: Comment ça marche techniquement?
+A: Lisez README.md section "Architecture"
+   C'est du Three.js, Python, HTML5 et Web Audio
+
+================================================================================
+✨ BON AMUSEMENT !
+================================================================================
+
+Le chat philosophe explore les abysses de l'existence.
+Bougez votre souris, lisez les citations pessimistes, et profitez de la
+musique un peu... particulière. 🎵
+
+================================================================================
+
+Pour continuer → Ouvrez SETUP.txt

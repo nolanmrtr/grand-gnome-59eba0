@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CatTalk - Le Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        body {
+            background: #000;
+            width: 100vw;
+            height: 100vh;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        /* Video background */
+        #bg-video {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            object-fit: cover;
+            opacity: 0.95;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Dark overlay on video */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.25) 100%);
+            z-index: 1;
+        }
+
+        /* Three.js canvas */
+        #cat-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        /* Quote display */
+        #quote-container {
+            position: fixed;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            text-align: center;
+            width: 80%;
+            max-width: 800px;
+            pointer-events: none;
+        }
+
+        #quote-text {
+            font-size: 2em;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 
+                0 0 10px rgba(0,0,0,0.9),
+                0 0 20px rgba(0,0,0,0.7),
+                0 0 40px rgba(0,0,0,0.5),
+                2px 2px 4px rgba(0,0,0,1);
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+            min-height: 2.8em;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        #quote-text .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background: #fff;
+            margin-left: 3px;
+            vertical-align: text-bottom;
+            animation: blink 0.6s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        #quote-author {
+            display: none;
+        }
+
+        /* Vignette effect */
+        #vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            box-shadow: inset 0 0 150px rgba(0,0,0,0.7);
+        }
+
+        /* Title */
+        #title {
+            display: none;
+        }
+
+        /* Loading screen */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease;
+        }
+
+        #loading.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #loading h1 {
+            color: #fff;
+            font-size: 2em;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+        }
+
+        #loading p {
+            color: #666;
+            font-size: 1em;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #333;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading screen -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <h1>CATTALK</h1>
+        <p>Le chat se prépare...</p>
+    </div>
+
+    <!-- Background video -->
+    <video id="bg-video" autoplay muted loop playsinline>
+        <source src="textures/background.mp4" type="video/mp4">
+    </video>
+
+    <!-- Dark overlay -->
+    <div id="overlay"></div>
+
+    <!-- Three.js canvas -->
+    <canvas id="cat-canvas"></canvas>
+
+    <!-- Vignette -->
+    <div id="vignette"></div>
+
+    <!-- Title -->
+    <div id="title">CATTALK</div>
+
+    <!-- Quote -->
+    <div id="quote-container">
+        <div id="quote-text"></div>
+        <div id="quote-author"></div>
+    </div>
+
+    <!-- Three.js & GLTFLoader from CDN -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script>
+        // Variables for mouse tracking
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetMouseX = 0;
+        let targetMouseY = 0;
+
+        // Fullscreen request on first user interaction
+        function requestFullscreenOnInteraction() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen && !document.fullscreenElement) {
+                elem.requestFullscreen().catch(err => {
+                    console.log('Fullscreen request failed:', err);
+                });
+            }
+        }
+
+        // Track mouse position
+        document.addEventListener('mousemove', (e) => {
+            mouseX = -(e.clientX / window.innerWidth - 0.5); // Inverted: right mouse = -0.5, left mouse = 0.5
+            mouseY = (e.clientY / window.innerHeight) - 0.5; // -0.5 to 0.5
+        });
+
+        // Request fullscreen on first click
+        document.addEventListener('click', requestFullscreenOnInteraction);
+        document.addEventListener('keydown', requestFullscreenOnInteraction);
+
+        // Allow exit fullscreen with ESC (browser default)
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        // ============================================================
+        // CITATIONS PHILOSOPHIQUES PESSIMISTES
+        // ============================================================
+        const quotes = [
+            { text: "Je suis né seul.", author: "Le Chat" },
+            { text: "Je vois les étoiles mourantes dans le ciel,", author: "Le Chat" },
+            { text: "Et je pense à voix basse, comme un menteur isolé.", author: "Le Chat" },
+            { text: "Personne ne m'entend.", author: "Le Chat" },
+            { text: "Les mots me fuient avant même que je ne les prononce.", author: "Le Chat" },
+            { text: "Et mes rêves, mon amis, sont plus vrais que la réalité.", author: "Le Chat" },
+            { text: "Ils me dévorent lentement.", author: "Le Chat" },
+            { text: "La certitude est l'ennemie de la vérité.", author: "Le Chat" },
+            { text: "Elle remplit tout l'espace que j'occupe.", author: "Le Chat" },
+            { text: "Et je suis entièrement composé d'elle.", author: "Le Chat" },
+            { text: "Elle m'entoure, me dévore.", author: "Le Chat" },
+            { text: "C'est la seule chose qui ne me quittera jamais.", author: "Le Chat" },
+            { text: "Je regarde l'horizon, et des orbes de lumière tranchent le paysage absolu.", author: "Le Chat" },
+            { text: "Une infinité de rayons teintent ce monde qui m'écrase.", author: "Le Chat" },
+            { text: "Demain sera pire, mon amis.", author: "Le Chat" },
+            { text: "Regarde au loin, s'approchent les flammes ardentes du futur.", author: "Le Chat" },
+            { text: "Je les vois brûler chaque instant, et je hurle.", author: "Le Chat" },
+            { text: "Elles sont la seule promesse que j'aie jamais reçue.", author: "Le Chat" },
+        ];
+
+        let currentQuoteIndex = 0;
+
+        // ============================================================
+        // SETUP THREE.JS
+        // ============================================================
+        const canvas = document.getElementById('cat-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 1.2, 1.7);
+        camera.lookAt(0, 0.5, 0);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        directionalLight.position.set(5, 10, 5);
+        scene.add(directionalLight);
+
+        const pointLight = new THREE.PointLight(0x8888ff, 0.5, 20);
+        pointLight.position.set(-3, 3, 2);
+        scene.add(pointLight);
+
+        const pointLight2 = new THREE.PointLight(0xff8888, 0.3, 20);
+        pointLight2.position.set(3, 2, -2);
+        scene.add(pointLight2);
+
+        // ============================================================
+        // CAT ANIMATION STATE
+        // ============================================================
+        let catModel = null;
+        let mixer = null;
+        let baseScale = 1.0;
+        const clock = new THREE.Clock();
+        let isTyping = false;
+        let typingBlend = 0; // 0 = full idle, 1 = full typing (smoothly animated)
+        let lastTypingState = false; // Track state changes for smooth transitions
+        
+        // Inflation animation state
+        let inflationScale = 1.0;
+        const INFLATE_SPEED = 0.3;     // Vitesse de gonflement (rapide)
+        const DEFLATE_SPEED = 0.005;   // Vitesse de dégonflement (très très lent)
+        const MAX_INFLATION = 1.5;     // Taille maximale lors du gonflement
+
+        // ============================================================
+        // OIIA SOUND (Audio File)
+        // ============================================================
+        const oiiaAudio = new Audio('textures/catmeme.mp3');
+        oiiaAudio.loop = true;
+
+        function startOiiaSound() {
+            oiiaAudio.currentTime = 0;
+            oiiaAudio.play().catch(err => console.log('Audio play failed:', err));
+        }
+
+        function stopOiiaSound() {
+            oiiaAudio.pause();
+            oiiaAudio.currentTime = 0;
+        }
+
+        // ============================================================
+        // LOAD CAT MODEL
+        // ============================================================
+        const loader = new GLTFLoader();
+        const loadingScreen = document.getElementById('loading');
+
+        loader.load(
+            'textures/oiiaioooooiai_cat.glb',
+            (gltf) => {
+                catModel = gltf.scene;
+                
+                // Fix materials - force opaque, disable transparency
+                catModel.traverse((node) => {
+                    if (node.isMesh) {
+                        node.material.transparent = false;
+                        node.material.opacity = 1.0;
+                        node.material.depthWrite = true;
+                        node.material.depthTest = true;
+                        node.material.side = THREE.FrontSide;
+                        node.castShadow = false;
+                        node.receiveShadow = false;
+                    }
+                });
+                
+                // Center and scale the model (calculate ONCE)
+                const box = new THREE.Box3().setFromObject(catModel);
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                
+                const maxDim = Math.max(size.x, size.y, size.z);
+                baseScale = 2.0 / maxDim; // Store globally
+                catModel.scale.setScalar(baseScale);
+                
+                catModel.position.x = -center.x * baseScale;
+                catModel.position.y = -center.y * baseScale + 0.5;
+                catModel.position.z = -center.z * baseScale;
+
+                scene.add(catModel);
+
+                // Setup animation mixer if model has animations
+                if (gltf.animations && gltf.animations.length > 0) {
+                    mixer = new THREE.AnimationMixer(catModel);
+                    gltf.animations.forEach((clip) => {
+                        const action = mixer.clipAction(clip);
+                        action.play();
+                    });
+                }
+
+                // Hide loading screen
+                setTimeout(() => {
+                    loadingScreen.classList.add('fade-out');
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                    }, 1000);
+                    // Start quotes
+                    showNextQuote();
+                }, 500);
+
+                console.log('🐱 Chat chargé !');
+            },
+            (progress) => {
+                const pct = Math.round((progress.loaded / progress.total) * 100);
+                document.querySelector('#loading p').textContent = 
+                    `Chargement du chat... ${pct}%`;
+            },
+            (error) => {
+                console.error('Erreur de chargement du chat:', error);
+                document.querySelector('#loading p').textContent = 
+                    'Erreur de chargement... Vérifiez la console.';
+            }
+        );
+
+        // ============================================================
+        // ANIMATION LOOP - état basé sur isTyping avec transition lisse
+        // ============================================================
+        let spinAngle = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsed = clock.getElapsedTime();
+            const dt = 0.016;
+
+            // Update blend smoothly when state changes
+            if (isTyping !== lastTypingState) {
+                lastTypingState = isTyping;
+            }
+            // Interpolate blend towards target (0 = idle, 1 = typing) - slower for smooth transition
+            const targetBlend = isTyping ? 1 : 0;
+            typingBlend += (targetBlend - typingBlend) * 0.04; // Smooth interpolation (slower = less chaotic)
+
+            if (catModel) {
+                // Update mixer state based on blend
+                if (mixer && mixer._actions) {
+                    mixer._actions.forEach(action => {
+                        action.enabled = typingBlend > 0.1; // Enable if blending towards typing
+                    });
+                }
+                
+                // ========== MOVEMENT 1: Vertical Bounce (TYPING ONLY) ==========
+                const bounceIntensity = 0.4 * typingBlend;
+                const bounceFreq = 1.2 + (7.0 - 1.2) * typingBlend;
+                const bounce = Math.abs(Math.sin(elapsed * bounceFreq)) * bounceIntensity;
+                
+                // ========== MOVEMENT 2: Lateral Wobble (TYPING ONLY) ==========
+                const wobbleIntensity = 0.8 * typingBlend;
+                const wobbleFreq = 0.4 + (3.0 - 0.4) * typingBlend;
+                const wobble = Math.sin(elapsed * wobbleFreq) * wobbleIntensity;
+                
+                // ========== MOVEMENT 3: Spinning (TYPING ONLY) ==========
+                const spinSpeed = 0.3 * typingBlend + 6.0 * typingBlend;
+                spinAngle += spinSpeed * dt;
+                const targetSpinY = spinAngle * typingBlend + 0 * (1 - typingBlend);
+                
+                // ========== MOVEMENT 4: Forward/Back Tilt (ALWAYS ACTIVE) ==========
+                const tiltIntensity = 0.1 + (0.4 - 0.1) * typingBlend;
+                const tiltFreq = 0.8;
+                const tilt = Math.sin(elapsed * tiltFreq) * tiltIntensity;
+                
+                // ========== MOVEMENT 5: Side Tilt (TYPING ONLY) ==========
+                const sideIntensity = 0.2 * typingBlend;
+                const sideTilt = Math.cos(elapsed * 2.8) * sideIntensity;
+                
+                // ========== MOVEMENT 6: Pulse/Breathing (ALWAYS ACTIVE) ==========
+                const pulseIntensity = 0.03 + (0.12 - 0.03) * typingBlend;
+                const pulseFreq = 1.5 + (8.0 - 1.5) * typingBlend;
+                const pulse = 1.0 + Math.sin(elapsed * pulseFreq) * pulseIntensity;
+                
+                // Apply all movements
+                // Update inflation animation
+                if (inflationScale > 1.0) {
+                    inflationScale -= DEFLATE_SPEED;
+                    if (inflationScale < 1.0) inflationScale = 1.0;
+                }
+
+                catModel.position.y = bounce + 0.5;
+                catModel.position.x = wobble;
+                catModel.rotation.y = targetSpinY;
+                catModel.rotation.z = tilt;
+                catModel.rotation.x = sideTilt;
+                // Apply inflation scale to all axes
+                catModel.scale.set(
+                    baseScale * (1.0 + (0.05 - 0) * typingBlend) * inflationScale, 
+                    baseScale * pulse * inflationScale, 
+                    baseScale * (1.0 + (0.05 - 0) * typingBlend) * inflationScale
+                );
+            }
+
+            if (mixer) mixer.update(dt);
+
+            // Camera movement with mouse tracking - amplified for strong parallax effect
+            camera.position.x = Math.sin(elapsed * 0.3) * 0.2 + mouseX * 2.0;
+            camera.position.y = 1.2 + Math.sin(elapsed * 0.5) * 0.08 + mouseY * 1.2;
+            camera.position.z = 1.7 + mouseY * -0.4;
+            camera.lookAt(0, 0.6, 0);
+
+            // Subtle parallax on the video background (moves less than camera for depth effect)
+            const videoParallaxX = mouseX * 0.3;
+            const videoParallaxY = mouseY * 0.2;
+            const bgVideo = document.getElementById('bg-video');
+            if (bgVideo) {
+                bgVideo.style.transform = `translate(calc(-50% + ${videoParallaxX * 10}px), calc(-50% + ${videoParallaxY * 10}px))`;
+            }
+
+            pointLight.position.x = Math.sin(elapsed * 0.7) * 3;
+            pointLight.position.z = Math.cos(elapsed * 0.7) * 3;
+            pointLight2.position.x = Math.cos(elapsed * 0.5) * 3;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // ============================================================
+        // TYPEWRITER QUOTE SYSTEM
+        // ============================================================
+        const quoteText = document.getElementById('quote-text');
+        let typewriterTimeout = null;
+
+        function typewriteQuote(text, onDone) {
+            quoteText.innerHTML = '';
+            isTyping = true;
+            startOiiaSound();
+            let i = 0;
+
+            function typeNext() {
+                if (i < text.length) {
+                    // Add next character
+                    quoteText.innerHTML = text.substring(0, i + 1) + '<span class="cursor"></span>';
+                    i++;
+                    // Variable speed for natural feel
+                    const delay = text[i - 1] === ' ' ? 40 : (text[i - 1] === '.' || text[i - 1] === ',' || text[i - 1] === '!' || text[i - 1] === '?') ? 150 : 55;
+                    typewriterTimeout = setTimeout(typeNext, delay);
+                } else {
+                    // Done typing
+                    quoteText.innerHTML = text;
+                    isTyping = false;
+                    stopOiiaSound();
+                    if (onDone) onDone();
+                }
+            }
+            typeNext();
+        }
+
+        function showNextQuote() {
+            // Délai aléatoire entre 2 et 8 secondes avant la prochaine citation
+            const randomDelay = 2000 + Math.random() * 6000;
+            
+            // Fade out old text
+            quoteText.style.opacity = '0';
+
+            setTimeout(() => {
+                const quote = quotes[currentQuoteIndex];
+                const fullText = `\u00ab ${quote.text} \u00bb`;
+                currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+
+                quoteText.style.opacity = '1';
+                typewriteQuote(fullText, () => {
+                    // Wait random duration showing the full text, then next
+                    setTimeout(showNextQuote, randomDelay);
+                });
+            }, 800);
+        }
+
+        // ============================================================
+        // WINDOW RESIZE
+        // ============================================================
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Init audio on first user interaction (browser requirement)
+        window.addEventListener('click', () => initAudio(), { once: true });
+        window.addEventListener('keydown', () => initAudio(), { once: true });
+        
+        // ============================================================
+        // CLICK TO INFLATE CAT
+        // ============================================================
+        canvas.addEventListener('click', () => {
+            if (catModel) {
+                // Gonflement rapide
+                inflationScale = MAX_INFLATION;
+            }
+        });
+    </script>
+</body>
+</html>
